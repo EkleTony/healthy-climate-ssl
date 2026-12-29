@@ -1,95 +1,72 @@
-# AI for Healthy Climate Adaptation — Synthetic Geospatial SSL (Harvard PostDoc)
+# GeoModRank: Self-Supervised Spatial Embeddings for Multimodal Geospatial Data
 
+This repository implements a spatially-aware self-supervised learning framework for synthetic geospatial data. It combines spatial graph structure with multimodal masked reconstruction to learn region-level representations, with fixed seeds for reproducibility.
 
-This repository implements a spatially-aware self-supervised learning framework for synthetic geospatial data, integrating spatial graph structure with multimodal masked reconstruction to learn region-level representations under strict deterministic controls for full reproducibility.
+An earlier version was developed for a postdoctoral research evaluation in AI for climate adaptation.
 
-This repository was developed as part of a research project on spatially-aware self-supervised learning for geospatial data, originally prepared in the context of a postdoctoral research evaluation in AI for climate adaptation.
+## Paper and Extended Study
 
+**GeoModRank: A Controlled Study of Self-Supervised Spatial Embeddings for Multimodal Geospatial Interpolation**
+Ocheme Anthony Ekle, 2026. arXiv link coming soon.
 
+The paper extends the original report from one dataset to 20 and adds feature-aware baselines, an untrained encoder, ablations, and spatially blocked splits.
 
-## GeoModRank Framework Overview
+**Main result:** GeoModRank beats IDW, kNN, and Nadaraya-Watson regression on coordinates, but a ridge regressor on neighborhood-averaged features matches it on random splits and outperforms it on blocked splits.
+
+Code and saved results are in [`extended_study/`](extended_study/):
+
+```bash
+cd extended_study
+python stats.py               # significance tests from the saved results
+python make_table_figure.py   # main table and label-budget figure
+```
+
+The original [report.pdf](report.pdf) is kept for reference. Its conclusions are superseded by the paper.
+
+## Framework Overview
 
 ![GeoModRank Framework](geoModRank_framework.jpg)
 
-*Figure 1: End-to-end pipeline for deterministic synthetic geospatial data generation, spatial kNN graph construction, self-supervised training (GeoModRank), embedding extraction, and downstream interpolation evaluation.*
+*Figure 1: Synthetic data generation, spatial kNN graph construction, self-supervised training, embedding extraction, and downstream interpolation.*
 
-The framework implements a fully reproducible, end-to-end pipeline that:
+The original pipeline:
 
-1. Generates a deterministic synthetic geospatial dataset  
-2. Constructs a spatial kNN graph over regions  
-3. Trains a spatially-aware self-supervised model (GeoModRank)  
-4. Extracts region-level embeddings  
-5. Evaluates embeddings on a downstream spatial interpolation task  
+1. Generates a deterministic synthetic geospatial dataset
+2. Constructs a spatial kNN graph over regions
+3. Trains a spatially-aware self-supervised model (GeoModRank)
+4. Extracts 192-dimensional region embeddings
+5. Evaluates them on interpolation with a 70/10/20 split, using Ridge and MLP predictors against coordinate-based baselines
 
-All results reported in the accompanying [report.pdf](report.pdf) are reproducible using the commands below.
-
-## Quick Reproduction 
-
-From a clean clone:
+## Reproducing the Original Report
 
 ```bash
-git clone <repo>
+git clone https://github.com/EkleTony/healthy-climate-ssl.git
 cd healthy-climate-ssl
 
-conda create -n harvard_postdoc python=3.10
-conda activate harvard_postdoc
+conda create -n geomodrank python=3.10
+conda activate geomodrank
 pip install -r requirements.txt
 
 ./run_all.sh
 ```
 
-This script runs the full pipeline: validation tests, dataset generation, spatial kNN graph construction, self-supervised training (GeoModRank), embedding export, and downstream interpolation.
+This runs data generation, graph construction, training, embedding export, evaluation, and the validation tests. Outputs are written to `data/v1_seed7/`, using seed **7**.
 
-All outputs are written to:
+- **Python:** 3.10
+- **Frameworks:** PyTorch, PyTorch Geometric
+- **Hardware:** CPU only (8 cores, 8 GB RAM)
 
-```
-data/v1_seed7/
-```
-All experiments are fully deterministic under seed **7**.
+## Repository Contents
 
+- `src/`, `configs/`, `run_all.sh`: original PyTorch pipeline
+- `tests/`: validation tests (pytest)
+- `extended_study/`: NumPy code and results for the paper
+- `report.pdf`: original 3-page report, superseded by the paper
 
----
+## AI Assistance Disclosure
 
-### Environment Setup
+**Original pipeline:** AI tools, including ChatGPT, were used for structural suggestions, documentation refinement, and minor refactoring. The modeling logic, mathematical formulation, dataset generation, and evaluation procedures were independently implemented, executed, and verified.
 
-```bash
-conda create -n harvard_postdoc python=3.10
-conda activate harvard_postdoc
-pip install -r requirements.txt
-```
+**Extended study:** Claude was used to write the NumPy re-implementation and run the additional experiments.
 
-- `Python`: **3.10**  
-- `Frameworks`: **PyTorch**, **PyTorch Geometric**
-- `Hardware`: CPU-only (8-core, 8GB RAM); no GPU used.
-
----
-
-
-### Implementation Summary
-
-The pipeline includes:
-
-1. Deterministic synthetic geospatial data with multimodal features  
-2. A spatially-aware self-supervised model (GeoModRank)  
-3. 192-dimensional region embeddings with a 70/10/20 interpolation split  
-4. Downstream evaluation (Ridge / MLP) against coordinate-based baselines  
-
-All experiments are seeded for reproducibility, and validation tests (pytest) verify data integrity and training.
-
----
-
-### Deliverables
-
-This repository includes:
-
-- Complete implementation  
-- Validation tests  
-- End-to-end pipeline  
-- `report.pdf` (3-page research note)  
-
----
-### AI Assistance Disclosure
-
-AI-based tools (including large language models such as ChatGPT) were used for structural suggestions, documentation refinement, and minor refactoring.
-
-All modeling logic, mathematical formulation, dataset generation, and evaluation procedures were independently implemented, executed, and verified. The author assumes full responsibility for correctness and reproducibility.
+The author takes full responsibility for the correctness and reproducibility of this repository.
